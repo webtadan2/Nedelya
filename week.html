@@ -1,0 +1,80 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="manifest" href="week.json">
+<meta name="theme-color" content="#0d1226">
+<title>Моя неделя</title>
+<meta name="claude:search" content="Трекер недельного плана. Отмечаешь задачи по дням и записываешь просмотры роликов. Тёмное мобильное приложение.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f5f9;--card:#fff;--ink:#172033;--acc:#2457d6;--on:#fff;--line:#d5dbe8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1420;--card:#1a2133;--ink:#eef1f8;--acc:#7aa2ff;--on:#0f1420;--line:#313b55}}
+:root[data-theme=dark]{--bg:#0f1420;--card:#1a2133;--ink:#eef1f8;--acc:#7aa2ff;--on:#0f1420;--line:#313b55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px}
+h1{margin:0;font-size:24px}
+progress{width:100%;height:10px;accent-color:var(--acc)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+h2{font-size:17px;margin:0 0 6px}
+.today{border:2px solid var(--acc)}
+label{display:flex;gap:10px;align-items:center;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);flex:none}
+input[type=number]{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+
+:root,:root[data-theme]{--bg:#0d1226;--card:rgba(255,255,255,.07);--ink:#f2f4ff;--acc:#8fb4ff;--on:#0d1226;--line:rgba(255,255,255,.18);color-scheme:dark}
+body{min-height:100vh;background:radial-gradient(circle at 15% 10%,#31429a 0,transparent 45%),radial-gradient(circle at 90% 60%,#14636e 0,transparent 45%),var(--bg) fixed}
+section{border-radius:22px;backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.25);animation:up .5s both}
+label{position:relative;overflow:hidden;margin:8px 0;padding:8px 14px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.04) 45%,rgba(255,255,255,.1));box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -6px 12px rgba(255,255,255,.06);transition:transform .15s,background-color .3s}
+label:active{transform:scale(.96)}
+label:has(:checked){background-color:rgba(100,220,170,.28)}
+label:has(:checked)::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45),transparent 70%);transform:translateX(-100%);animation:shine .7s forwards}
+input[type=checkbox]:checked{animation:pop .35s}
+input[type=number]{border-radius:16px;background:rgba(0,0,0,.2)}
+progress{appearance:none;border:0;border-radius:9px;overflow:hidden;background:var(--line)}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#8fb4ff,#72e0c2);transition:width .5s}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes shine{to{transform:translateX(100%)}}
+@keyframes pop{50%{transform:scale(1.35)}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+<main>
+<h1>Моя неделя</h1>
+<p id="sum" aria-live="polite"></p>
+<progress id="bar" max="1" value="0"></progress>
+<div id="days"></div>
+</main>
+<script>
+const plan=[
+['Сб 26.12','2026-12-26','Найти 5 заведений'],
+['Вс 27.12','2026-12-27','HTML: заголовки, текст, картинки, ссылки'],
+['Пн 28.12','2026-12-28','CSS: цвета, отступы, шрифты'],
+['Вт 29.12','2026-12-29','Лендинг кофейни: первый экран'],
+['Ср 30.12','2026-12-30','Лендинг: меню и контакты'],
+['Чт 31.12','2026-12-31','Выложить лендинг на GitHub'],
+['Пт 1.01','2027-01-01','Написать 5 заведениям (можно 3 января)']];
+let data={};
+try{data=JSON.parse(localStorage.getItem('week'))||{}}catch(e){}
+const now=new Date(),today=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+function update(){
+  try{localStorage.setItem('week',JSON.stringify(data))}catch(e){}
+  let done=0,views=0,best=0;
+  plan.forEach((p,i)=>{const d=data[i]||{};done+=!!d.v+!!d.s;const n=+d.n||0;views+=n;best=Math.max(best,n)});
+  bar.value=done/14;
+  sum.textContent=`Сделано ${done} из 14. Просмотров: ${views.toLocaleString('ru')}. Лучший ролик: ${best.toLocaleString('ru')}${best>=50000?', порог 50к пройден!':' из 50 000.'}`;
+}
+plan.forEach(([name,date,task],i)=>{
+  const d=data[i]||(data[i]={}),s=document.createElement('section');
+  if(date===today)s.className='today';
+  s.innerHTML=`<h2>${name}${date===today?', сегодня':''}</h2><label><input type="checkbox" data-k="v">Ролик с баннером выложен</label><label><input type="checkbox" data-k="s">${task}</label><input type="number" min="0" inputmode="numeric" data-k="n" placeholder="Просмотры ролика за этот день" aria-label="Просмотры ролика, ${name}">`;
+  s.querySelectorAll('input').forEach(el=>{
+    const k=el.dataset.k;
+    if(el.type==='checkbox')el.checked=!!d[k];else el.value=d[k]||'';
+    el.oninput=()=>{d[k]=el.type==='checkbox'?el.checked:el.value;update()};
+  });
+  s.style.animationDelay=i*70+'ms';
+  days.append(s);
+});
+update();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('week-sw.js').catch(()=>{})</script>
